@@ -25,11 +25,11 @@ class AppViewModelFactory(private val container: AppContainer) {
     }
 
     val login: ViewModelProvider.Factory = viewModelFactory {
-        initializer { LoginViewModel(container.settingsRepository) }
+        initializer { LoginViewModel(container.authRepository) }
     }
 
     val register: ViewModelProvider.Factory = viewModelFactory {
-        initializer { RegisterViewModel(container.settingsRepository) }
+        initializer { RegisterViewModel(container.authRepository) }
     }
 
     fun detail(bookId: Int): ViewModelProvider.Factory = viewModelFactory {

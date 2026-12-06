@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
  *
  * - El estado se expone como [StateFlow], igual que antes: las pantallas no saben dónde se guarda.
  * - La lectura inicial y cada escritura se hacen en Dispatchers.IO (main-safety).
- * - No se guardan contraseñas ni claves: solo tema, orden, idioma, nombre y correo.
+ * - No se guardan contraseñas ni claves: solo tema, orden, idioma e id, nombre y correo de la sesión.
  */
 class PreferencesSettingsRepository(
     context: Context,
@@ -54,8 +54,13 @@ class PreferencesSettingsRepository(
         persist()
     }
 
-    override suspend fun setUser(name: String, email: String) {
-        state.update { it.copy(userName = name, userEmail = email) }
+    override suspend fun setSession(userId: Int, name: String, email: String) {
+        state.update { it.copy(userId = userId, userName = name, userEmail = email) }
+        persist()
+    }
+
+    override suspend fun clearSession() {
+        state.update { it.copy(userId = 0, userName = "", userEmail = "") }
         persist()
     }
 
@@ -66,6 +71,7 @@ class PreferencesSettingsRepository(
                 .putBoolean(KEY_DARK, current.darkTheme)
                 .putString(KEY_SORT, current.sortOrder.name)
                 .putString(KEY_LANGUAGE, current.language)
+                .putInt(KEY_USER_ID, current.userId)
                 .putString(KEY_NAME, current.userName)
                 .putString(KEY_EMAIL, current.userEmail)
                 .apply()
@@ -79,6 +85,7 @@ class PreferencesSettingsRepository(
             darkTheme = prefs.getBoolean(KEY_DARK, defaults.darkTheme),
             sortOrder = SortOrder.entries.firstOrNull { it.name == savedSort } ?: defaults.sortOrder,
             language = prefs.getString(KEY_LANGUAGE, defaults.language) ?: defaults.language,
+            userId = prefs.getInt(KEY_USER_ID, defaults.userId),
             userName = prefs.getString(KEY_NAME, defaults.userName) ?: defaults.userName,
             userEmail = prefs.getString(KEY_EMAIL, defaults.userEmail) ?: defaults.userEmail
         )
@@ -89,6 +96,7 @@ class PreferencesSettingsRepository(
         const val KEY_DARK = "dark_theme"
         const val KEY_SORT = "sort_order"
         const val KEY_LANGUAGE = "language"
+        const val KEY_USER_ID = "user_id"
         const val KEY_NAME = "user_name"
         const val KEY_EMAIL = "user_email"
     }

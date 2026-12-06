@@ -1,7 +1,9 @@
 package com.example.mylibrary.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mylibrary.R
 import com.example.mylibrary.data.repository.BookRepository
 import com.example.mylibrary.data.repository.SettingsRepository
 import com.example.mylibrary.model.Book
@@ -16,12 +18,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-enum class LibraryFilter(val label: String) {
-    TODOS("Todos"),
-    LEYENDO("Leyendo"),
-    PENDIENTE("Pendiente"),
-    TERMINADO("Terminado"),
-    FAVORITOS("Favoritos")
+enum class LibraryFilter(@param:StringRes val label: Int) {
+    TODOS(R.string.filter_all),
+    LEYENDO(R.string.status_reading),
+    PENDIENTE(R.string.status_pending),
+    TERMINADO(R.string.status_finished),
+    FAVORITOS(R.string.filter_favorites)
 }
 
 data class LibraryUiState(

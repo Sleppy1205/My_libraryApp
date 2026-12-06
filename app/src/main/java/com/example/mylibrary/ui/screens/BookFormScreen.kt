@@ -13,17 +13,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mylibrary.R
 import com.example.mylibrary.model.Genres
 import com.example.mylibrary.model.ReadingStatus
 import com.example.mylibrary.ui.components.AppTopBar
 import com.example.mylibrary.ui.components.DropdownField
 import com.example.mylibrary.ui.components.FormField
 import com.example.mylibrary.ui.components.ScreenContainer
+import com.example.mylibrary.ui.components.genreLabel
 
 /** Sirve para agregar un libro nuevo y para editar uno existente. */
 @Composable
@@ -63,43 +66,54 @@ fun BookFormScreen(
     onSaveClick: () -> Unit,
     onBack: () -> Unit
 ) {
+    val statusLabels = ReadingStatus.entries.associateWith { stringResource(it.label) }
+    val genreLabels = Genres.associateWith { genreLabel(it) }
     Scaffold(
         topBar = {
             AppTopBar(
-                title = if (state.isEditing) "Editar libro" else "Agregar libro",
+                title = stringResource(if (state.isEditing) R.string.form_title_edit else R.string.form_title_add),
                 onBack = onBack
             )
         }
     ) { inner ->
         ScreenContainer(Modifier.padding(inner)) {
-            FormField(state.title, onTitleChange, "Título", error = state.titleError)
-            FormField(state.author, onAuthorChange, "Autor", error = state.authorError)
+            FormField(
+                state.title, onTitleChange, stringResource(R.string.field_title),
+                error = state.titleError?.let { stringResource(it) }
+            )
+            FormField(
+                state.author, onAuthorChange, stringResource(R.string.field_author),
+                error = state.authorError?.let { stringResource(it) }
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DropdownField(
-                    label = "Género", value = state.genre, options = Genres,
-                    onSelect = onGenreChange, modifier = Modifier.weight(1f)
+                    label = stringResource(R.string.field_genre),
+                    value = genreLabels[state.genre] ?: state.genre,
+                    options = genreLabels.values.toList(),
+                    onSelect = { sel -> onGenreChange(genreLabels.entries.first { it.value == sel }.key) },
+                    modifier = Modifier.weight(1f)
                 )
                 FormField(
-                    state.pages, onPagesChange, "N.º páginas",
+                    state.pages, onPagesChange, stringResource(R.string.field_pages),
                     modifier = Modifier.weight(1f),
-                    error = state.pagesError,
+                    error = state.pagesError?.let { stringResource(it) },
                     keyboardType = KeyboardType.Number
                 )
             }
             DropdownField(
-                label = "Estado de lectura",
-                value = state.status.label,
-                options = ReadingStatus.values().map { it.label },
-                onSelect = { sel -> onStatusChange(ReadingStatus.values().first { it.label == sel }) },
+                label = stringResource(R.string.field_reading_status),
+                value = statusLabels.getValue(state.status),
+                options = statusLabels.values.toList(),
+                onSelect = { sel -> onStatusChange(statusLabels.entries.first { it.value == sel }.key) },
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(8.dp))
             FormField(
-                state.synopsis, onSynopsisChange, "Sinopsis (opcional)",
+                state.synopsis, onSynopsisChange, stringResource(R.string.field_synopsis_optional),
                 singleLine = false, minLines = 3
             )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onSaveClick, modifier = Modifier.fillMaxWidth()) { Text("Guardar libro") }
+            Button(onClick = onSaveClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.form_save)) }
         }
     }
 }

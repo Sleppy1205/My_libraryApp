@@ -17,11 +17,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mylibrary.R
 import com.example.mylibrary.ui.components.AppTopBar
 import com.example.mylibrary.ui.components.FormField
 import com.example.mylibrary.ui.components.PasswordField
@@ -65,37 +67,52 @@ fun RegisterScreen(
 ) {
     Scaffold(topBar = { AppTopBar(title = "", onBack = onBack) }) { inner ->
         ScreenContainer(Modifier.padding(inner)) {
-            Text("Crea tu cuenta", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.register_title), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Empieza a organizar tu biblioteca",
+                stringResource(R.string.register_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(24.dp))
-            FormField(state.name, onNameChange, "Nombre", error = state.nameError)
             FormField(
-                state.email, onEmailChange, "Correo electrónico",
-                error = state.emailError, keyboardType = KeyboardType.Email
+                state.name, onNameChange, stringResource(R.string.field_name),
+                error = state.nameError?.let { stringResource(it) }
             )
-            PasswordField(state.password, onPasswordChange, "Contraseña", error = state.passwordError)
-            PasswordField(state.confirm, onConfirmChange, "Confirmar contraseña", error = state.confirmError)
+            FormField(
+                state.email, onEmailChange, stringResource(R.string.field_email),
+                error = state.emailError?.let { stringResource(it) }, keyboardType = KeyboardType.Email
+            )
+            PasswordField(
+                state.password, onPasswordChange, stringResource(R.string.field_password),
+                error = state.passwordError?.let { stringResource(it) }
+            )
+            PasswordField(
+                state.confirm, onConfirmChange, stringResource(R.string.field_confirm_password),
+                error = state.confirmError?.let { stringResource(it) }
+            )
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { onAcceptedChange(!state.accepted) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(checked = state.accepted, onCheckedChange = onAcceptedChange)
                 Text(
-                    "Acepto los términos y condiciones",
+                    stringResource(R.string.register_accept_terms),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (state.termsError) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onRegisterClick, modifier = Modifier.fillMaxWidth()) { Text("Crear cuenta") }
+            state.authError?.let {
+                Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.height(8.dp))
+            }
+            Button(
+                onClick = onRegisterClick, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.register_button)) }
             Spacer(Modifier.height(8.dp))
-            Text("¿Ya tienes una cuenta?", style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onBack) { Text("Iniciar sesión") }
+            Text(stringResource(R.string.register_have_account), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onBack) { Text(stringResource(R.string.register_sign_in)) }
         }
     }
 }

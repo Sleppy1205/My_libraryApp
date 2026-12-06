@@ -18,7 +18,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.mylibrary.R
 import com.example.mylibrary.ui.theme.BrandGreen
 import com.example.mylibrary.ui.theme.Cream
 import com.example.mylibrary.ui.theme.Gold
@@ -38,10 +40,10 @@ fun SplashScreen(onFinished: () -> Unit) {
     ) {
         Icon(Icons.Filled.AutoStories, contentDescription = null, modifier = Modifier.size(88.dp), tint = Gold)
         Spacer(Modifier.height(16.dp))
-        Text("MyLibrary", style = MaterialTheme.typography.headlineMedium, color = Cream)
+        Text(stringResource(R.string.splash_title), style = MaterialTheme.typography.headlineMedium, color = Cream)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Tu biblioteca personal, siempre a mano",
+            stringResource(R.string.splash_tagline),
             style = MaterialTheme.typography.bodyMedium,
             color = Cream.copy(alpha = 0.8f)
         )

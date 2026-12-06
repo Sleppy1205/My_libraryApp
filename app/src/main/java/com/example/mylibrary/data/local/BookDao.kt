@@ -16,14 +16,14 @@ private const val SELECT_DETALLE =
 @Dao
 interface BookDao {
 
-    @Query(SELECT_DETALLE + " ORDER BY l.idLibro DESC")
-    fun observeAll(): Flow<List<LibroConDetalle>>
+    @Query(SELECT_DETALLE + " WHERE l.idUsuario = :userId ORDER BY l.idLibro DESC")
+    fun observeAll(userId: Int): Flow<List<LibroConDetalle>>
 
-    @Query(SELECT_DETALLE + " WHERE l.idLibro = :id")
-    fun observeById(id: Int): Flow<LibroConDetalle?>
+    @Query(SELECT_DETALLE + " WHERE l.idLibro = :id AND l.idUsuario = :userId")
+    fun observeById(id: Int, userId: Int): Flow<LibroConDetalle?>
 
-    @Query("SELECT * FROM libro WHERE idLibro = :id")
-    suspend fun findLibro(id: Int): LibroEntity?
+    @Query("SELECT * FROM libro WHERE idLibro = :id AND idUsuario = :userId")
+    suspend fun findLibro(id: Int, userId: Int): LibroEntity?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAutor(autor: AutorEntity): Long
@@ -43,6 +43,6 @@ interface BookDao {
     @Update
     suspend fun updateLibro(libro: LibroEntity)
 
-    @Query("DELETE FROM libro WHERE idLibro = :id")
-    suspend fun deleteLibro(id: Int)
+    @Query("DELETE FROM libro WHERE idLibro = :id AND idUsuario = :userId")
+    suspend fun deleteLibro(id: Int, userId: Int)
 }

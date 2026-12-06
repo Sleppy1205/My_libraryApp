@@ -1,7 +1,9 @@
 package com.example.mylibrary.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mylibrary.R
 import com.example.mylibrary.data.repository.BookRepository
 import com.example.mylibrary.model.Book
 import com.example.mylibrary.model.CoverColors
@@ -30,9 +32,9 @@ data class BookFormUiState(
 ) {
     private val pagesValid: Boolean get() = (pages.toIntOrNull() ?: 0) > 0
 
-    val titleError: String? get() = if (showErrors && title.isBlank()) "Campo obligatorio" else null
-    val authorError: String? get() = if (showErrors && author.isBlank()) "Campo obligatorio" else null
-    val pagesError: String? get() = if (showErrors && !pagesValid) "Número no válido" else null
+    @get:StringRes val titleError: Int? get() = if (showErrors && title.isBlank()) R.string.error_required else null
+    @get:StringRes val authorError: Int? get() = if (showErrors && author.isBlank()) R.string.error_required else null
+    @get:StringRes val pagesError: Int? get() = if (showErrors && !pagesValid) R.string.error_invalid_number else null
     val isValid: Boolean get() = title.isNotBlank() && author.isNotBlank() && pagesValid
 }
 

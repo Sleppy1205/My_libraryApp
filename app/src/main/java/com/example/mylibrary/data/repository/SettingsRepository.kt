@@ -13,7 +13,8 @@ interface SettingsRepository {
     suspend fun setDarkTheme(enabled: Boolean)
     suspend fun setSortOrder(order: SortOrder)
     suspend fun setLanguage(language: String)
-    suspend fun setUser(name: String, email: String)
+    suspend fun setSession(userId: Int, name: String, email: String)
+    suspend fun clearSession()
 }
 
 /** Implementación temporal en memoria. */
@@ -33,7 +34,11 @@ class InMemorySettingsRepository : SettingsRepository {
         state.update { it.copy(language = language) }
     }
 
-    override suspend fun setUser(name: String, email: String) {
-        state.update { it.copy(userName = name, userEmail = email) }
+    override suspend fun setSession(userId: Int, name: String, email: String) {
+        state.update { it.copy(userId = userId, userName = name, userEmail = email) }
+    }
+
+    override suspend fun clearSession() {
+        state.update { it.copy(userId = 0, userName = "", userEmail = "") }
     }
 }

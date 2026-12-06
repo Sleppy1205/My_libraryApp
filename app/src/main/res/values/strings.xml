@@ -1,3 +1,110 @@
 <resources>
     <string name="app_name">My Library</string>
+
+    <!-- Comunes -->
+    <string name="common_back">Volver</string>
+    <string name="common_show_password">Mostrar contraseña</string>
+    <string name="common_hide_password">Ocultar contraseña</string>
+    <string name="common_rate_stars">Calificar con %1$d estrellas</string>
+
+    <!-- Splash -->
+    <string name="splash_title" translatable="false">MyLibrary</string>
+    <string name="splash_tagline">Tu biblioteca personal, siempre a mano</string>
+
+    <!-- Validación y cuentas -->
+    <string name="error_required">Campo obligatorio</string>
+    <string name="error_invalid_email">Correo no válido</string>
+    <string name="error_email_taken">Ese correo ya está registrado</string>
+    <string name="error_bad_credentials">Correo o contraseña incorrectos</string>
+
+    <!-- Login -->
+    <string name="login_title">Bienvenido de vuelta</string>
+    <string name="login_subtitle">Ingresa a tu biblioteca personal</string>
+    <string name="field_email">Correo electrónico</string>
+    <string name="field_password">Contraseña</string>
+    <string name="login_button">Ingresar</string>
+    <string name="login_no_account">¿No tienes cuenta?</string>
+    <string name="login_create_account">Crear cuenta</string>
+
+    <!-- Registro -->
+    <string name="register_title">Crea tu cuenta</string>
+    <string name="register_subtitle">Empieza a organizar tu biblioteca</string>
+    <string name="field_name">Nombre</string>
+    <string name="field_confirm_password">Confirmar contraseña</string>
+    <string name="register_accept_terms">Acepto los términos y condiciones</string>
+    <string name="register_button">Crear cuenta</string>
+    <string name="register_have_account">¿Ya tienes una cuenta?</string>
+    <string name="register_sign_in">Iniciar sesión</string>
+    <string name="error_password_min_length">Mínimo 8 caracteres</string>
+    <string name="error_password_letters_digits">Debe incluir letras y números</string>
+    <string name="error_passwords_mismatch">Las contraseñas no coinciden</string>
+
+    <!-- Estados de lectura, orden y filtros -->
+    <string name="status_pending">Pendiente</string>
+    <string name="status_reading">Leyendo</string>
+    <string name="status_finished">Terminado</string>
+    <string name="sort_title">Título</string>
+    <string name="sort_author">Autor</string>
+    <string name="sort_recent">Recientes</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_favorites">Favoritos</string>
+
+    <!-- Géneros (en la base se guarda el nombre en español) -->
+    <string name="genre_novel">Novela</string>
+    <string name="genre_scifi">Ciencia ficción</string>
+    <string name="genre_fantasy">Fantasía</string>
+    <string name="genre_history">Historia</string>
+    <string name="genre_essay">Ensayo</string>
+    <string name="genre_poetry">Poesía</string>
+    <string name="genre_other">Otro</string>
+
+    <!-- Biblioteca -->
+    <string name="library_title">Mi biblioteca</string>
+    <string name="library_settings">Configuración</string>
+    <string name="library_add_book">Agregar libro</string>
+    <plurals name="library_books_count">
+        <item quantity="one">%1$d libro</item>
+        <item quantity="other">%1$d libros</item>
+    </plurals>
+    <string name="library_summary">%1$s · %2$d en lectura</string>
+    <string name="library_search">Buscar por título o autor</string>
+    <string name="library_empty">No hay libros para mostrar</string>
+    <string name="library_favorite">Favorito</string>
+
+    <!-- Detalle -->
+    <string name="detail_title">Detalle</string>
+    <string name="detail_mark_favorite">Marcar como favorito</string>
+    <string name="detail_author_genre" translatable="false">%1$s · %2$s</string>
+    <string name="detail_reading_status">Estado de lectura</string>
+    <string name="detail_synopsis">Sinopsis</string>
+    <string name="detail_pages">Páginas: %1$d</string>
+    <string name="detail_edit">Editar</string>
+    <string name="detail_delete">Eliminar</string>
+    <string name="detail_delete_title">Eliminar libro</string>
+    <string name="detail_delete_message">¿Seguro que quieres eliminar \"%1$s\" de tu biblioteca?</string>
+    <string name="detail_cancel">Cancelar</string>
+
+    <!-- Formulario de libro -->
+    <string name="form_title_edit">Editar libro</string>
+    <string name="form_title_add">Agregar libro</string>
+    <string name="field_title">Título</string>
+    <string name="field_author">Autor</string>
+    <string name="field_genre">Género</string>
+    <string name="field_pages">N.º páginas</string>
+    <string name="field_reading_status">Estado de lectura</string>
+    <string name="field_synopsis_optional">Sinopsis (opcional)</string>
+    <string name="form_save">Guardar libro</string>
+    <string name="error_invalid_number">Número no válido</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_section_preferences">PREFERENCIAS</string>
+    <string name="settings_dark_theme">Tema oscuro</string>
+    <string name="settings_dark_theme_desc">Cambia la apariencia de la app</string>
+    <string name="settings_default_sort">Orden por defecto</string>
+    <string name="settings_default_sort_desc">Cómo se ordena tu biblioteca</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_desc">Idioma de la aplicación</string>
+    <string name="settings_section_account">CUENTA</string>
+    <string name="settings_logout">Cerrar sesión</string>
 </resources>

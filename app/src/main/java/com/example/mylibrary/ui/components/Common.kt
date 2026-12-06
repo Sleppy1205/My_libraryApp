@@ -48,9 +48,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.mylibrary.R
 import com.example.mylibrary.model.Book
+import com.example.mylibrary.model.GenreLabels
 
 /** Contenedor que centra el contenido y limita el ancho (tablets / horizontal) y permite scroll. */
 @Composable
@@ -84,7 +87,7 @@ fun AppTopBar(
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             }
         },
@@ -165,7 +168,7 @@ fun PasswordField(
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                    contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña"
+                    contentDescription = stringResource(if (visible) R.string.common_hide_password else R.string.common_show_password)
                 )
             }
         }
@@ -205,6 +208,10 @@ fun DropdownField(
     }
 }
 
+/** Nombre del género en el idioma elegido (en la base se guarda en español). */
+@Composable
+fun genreLabel(genre: String): String = GenreLabels[genre]?.let { stringResource(it) } ?: genre
+
 @Composable
 fun RatingBar(
     rating: Int,
@@ -217,7 +224,7 @@ fun RatingBar(
             val icon = if (i <= rating) Icons.Filled.Star else Icons.Outlined.StarBorder
             if (onRatingChange != null) {
                 IconButton(onClick = { onRatingChange(if (i == rating) 0 else i) }) {
-                    Icon(icon, contentDescription = "Calificar con $i estrellas", tint = tint)
+                    Icon(icon, contentDescription = stringResource(R.string.common_rate_stars, i), tint = tint)
                 }
             } else {
                 Icon(icon, contentDescription = null, tint = tint)

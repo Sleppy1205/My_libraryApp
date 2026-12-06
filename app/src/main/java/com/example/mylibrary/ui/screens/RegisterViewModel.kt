@@ -1,8 +1,11 @@
 package com.example.mylibrary.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mylibrary.data.repository.SettingsRepository
+import com.example.mylibrary.R
+import com.example.mylibrary.data.repository.AuthRepository
+import com.example.mylibrary.data.repository.AuthResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,45 +19,52 @@ data class RegisterUiState(
     val confirm: String = "",
     val accepted: Boolean = false,
     val showErrors: Boolean = false,
+    val isLoading: Boolean = false,
+    @param:StringRes val authError: Int? = null,
     val registered: Boolean = false
 ) {
-    val nameError: String? get() = if (showErrors && name.isBlank()) "Campo obligatorio" else null
-    val emailError: String? get() = if (showErrors && !isValidEmail(email)) "Correo no válido" else null
+    @get:StringRes val nameError: Int? get() = if (showErrors && name.isBlank()) R.string.error_required else null
+    @get:StringRes val emailError: Int? get() =
+        if (showErrors && !isValidEmail(email)) R.string.error_invalid_email else null
     private val passwordHasLettersAndDigits: Boolean get() =
         password.any { it.isLetter() } && password.any { it.isDigit() }
-    val passwordError: String? get() = when {
+    @get:StringRes val passwordError: Int? get() = when {
         !showErrors -> null
-        password.length < 8 -> "Mínimo 8 caracteres"
-        !passwordHasLettersAndDigits -> "Debe incluir letras y números"
+        password.length < 8 -> R.string.error_password_min_length
+        !passwordHasLettersAndDigits -> R.string.error_password_letters_digits
         else -> null
     }
-    val confirmError: String? get() =
-        if (showErrors && confirm != password) "Las contraseñas no coinciden" else null
+    @get:StringRes val confirmError: Int? get() =
+        if (showErrors && confirm != password) R.string.error_passwords_mismatch else null
     val termsError: Boolean get() = showErrors && !accepted
     val isValid: Boolean get() =
         name.isNotBlank() && isValidEmail(email) && password.length >= 8 && passwordHasLettersAndDigits && confirm == password && accepted
 }
 
-class RegisterViewModel(private val settingsRepository: SettingsRepository) : ViewModel() {
+class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
     fun onNameChange(value: String) = _uiState.update { it.copy(name = value) }
-    fun onEmailChange(value: String) = _uiState.update { it.copy(email = value) }
+    fun onEmailChange(value: String) = _uiState.update { it.copy(email = value, authError = null) }
     fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value) }
     fun onConfirmChange(value: String) = _uiState.update { it.copy(confirm = value) }
     fun onAcceptedChange(value: Boolean) = _uiState.update { it.copy(accepted = value) }
 
     fun onRegisterClick() {
         val state = _uiState.value
+        if (state.isLoading) return
         if (!state.isValid) {
             _uiState.update { it.copy(showErrors = true) }
             return
         }
+        _uiState.update { it.copy(isLoading = true, authError = null) }
         viewModelScope.launch {
-            settingsRepository.setUser(state.name.trim(), state.email.trim())
-            _uiState.update { it.copy(registered = true) }
+            when (val result = authRepository.register(state.name, state.email, state.password)) {
+                AuthResult.Success -> _uiState.update { it.copy(isLoading = false, registered = true) }
+                is AuthResult.Error -> _uiState.update { it.copy(isLoading = false, authError = result.message) }
+            }
         }
     }
 }

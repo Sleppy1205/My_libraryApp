@@ -37,11 +37,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mylibrary.R
 import com.example.mylibrary.model.Book
 import com.example.mylibrary.ui.components.AppTopBar
 import com.example.mylibrary.ui.components.BookCover
@@ -83,17 +86,17 @@ fun LibraryScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Mi biblioteca",
+                title = stringResource(R.string.library_title),
                 actions = {
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Configuración")
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.library_settings))
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddBook) {
-                Icon(Icons.Filled.Add, contentDescription = "Agregar libro")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.library_add_book))
             }
         }
     ) { inner ->
@@ -103,7 +106,11 @@ fun LibraryScreen(
                 .padding(horizontal = 16.dp)
         ) {
             Text(
-                "${state.total} libros · ${state.reading} en lectura",
+                stringResource(
+                    R.string.library_summary,
+                    pluralStringResource(R.plurals.library_books_count, state.total, state.total),
+                    state.reading
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -112,7 +119,7 @@ fun LibraryScreen(
                 value = query,
                 onValueChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Buscar por título o autor") },
+                placeholder = { Text(stringResource(R.string.library_search)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.extraLarge
@@ -123,7 +130,7 @@ fun LibraryScreen(
                     FilterChip(
                         selected = state.filter == f,
                         onClick = { onFilterChange(f) },
-                        label = { Text(f.label) }
+                        label = { Text(stringResource(f.label)) }
                     )
                 }
             }
@@ -134,7 +141,7 @@ fun LibraryScreen(
 
                 state.books.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        "No hay libros para mostrar",
+                        stringResource(R.string.library_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -174,7 +181,7 @@ private fun BookGridItem(book: Book, onClick: () -> Unit) {
                     color = Cream.copy(alpha = 0.92f)
                 ) {
                     Icon(
-                        Icons.Filled.Favorite, contentDescription = "Favorito",
+                        Icons.Filled.Favorite, contentDescription = stringResource(R.string.library_favorite),
                         modifier = Modifier.padding(4.dp).size(16.dp), tint = Terracotta
                     )
                 }
@@ -186,7 +193,7 @@ private fun BookGridItem(book: Book, onClick: () -> Unit) {
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         Text(
-            book.status.label, style = MaterialTheme.typography.labelSmall,
+            stringResource(book.status.label), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary
         )
     }

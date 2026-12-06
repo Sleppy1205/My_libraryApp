@@ -23,4 +23,8 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun onLanguageChange(language: String) {
         viewModelScope.launch { repository.setLanguage(language) }
     }
+
+    fun onLogout() {
+        viewModelScope.launch { repository.clearSession() }
+    }
 }

@@ -36,12 +36,19 @@ data class AutorEntity(
             parentColumns = ["idGenero"],
             childColumns = ["idGenero"],
             onDelete = ForeignKey.RESTRICT
+        ),
+        ForeignKey(
+            entity = UsuarioEntity::class,
+            parentColumns = ["idUsuario"],
+            childColumns = ["idUsuario"],
+            onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("idAutor"), Index("idGenero")]
+    indices = [Index("idAutor"), Index("idGenero"), Index("idUsuario")]
 )
 data class LibroEntity(
     @PrimaryKey(autoGenerate = true) val idLibro: Int = 0,
+    val idUsuario: Int,
     val titulo: String,
     val idAutor: Int,
     val idGenero: Int,
@@ -52,6 +59,16 @@ data class LibroEntity(
     val sinopsis: String,
     val colorPortada: Int,
     val fechaRegistro: Long
+)
+
+/** Cuentas locales. La contraseña nunca se guarda en claro: solo su hash PBKDF2 y la sal (hexadecimal). */
+@Entity(tableName = "usuario", indices = [Index(value = ["email"], unique = true)])
+data class UsuarioEntity(
+    @PrimaryKey(autoGenerate = true) val idUsuario: Int = 0,
+    val nombre: String,
+    val email: String,
+    val passwordHash: String,
+    val salt: String
 )
 
 /** Resultado del JOIN libro + autor + género. */

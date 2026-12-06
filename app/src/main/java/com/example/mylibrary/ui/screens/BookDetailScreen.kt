@@ -36,17 +36,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mylibrary.R
 import com.example.mylibrary.model.Book
 import com.example.mylibrary.model.ReadingStatus
 import com.example.mylibrary.ui.components.AppTopBar
 import com.example.mylibrary.ui.components.BookCover
 import com.example.mylibrary.ui.components.RatingBar
 import com.example.mylibrary.ui.components.ScreenContainer
+import com.example.mylibrary.ui.components.genreLabel
 import com.example.mylibrary.ui.theme.Terracotta
 
 @Composable
@@ -94,13 +97,13 @@ fun BookDetailScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "Detalle",
+                title = stringResource(R.string.detail_title),
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = onToggleFavorite) {
                         Icon(
                             imageVector = if (book.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = "Marcar como favorito",
+                            contentDescription = stringResource(R.string.detail_mark_favorite),
                             tint = if (book.favorite) Terracotta else LocalContentColor.current
                         )
                     }
@@ -116,7 +119,7 @@ fun BookDetailScreen(
                 textAlign = TextAlign.Center
             )
             Text(
-                "${book.author} · ${book.genre}",
+                stringResource(R.string.detail_author_genre, book.author, genreLabel(book.genre)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -126,7 +129,7 @@ fun BookDetailScreen(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                "Estado de lectura", style = MaterialTheme.typography.labelLarge,
+                stringResource(R.string.detail_reading_status), style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.align(Alignment.Start)
             )
             Row(
@@ -137,7 +140,7 @@ fun BookDetailScreen(
                     FilterChip(
                         selected = book.status == s,
                         onClick = { onStatusChange(s) },
-                        label = { Text(s.label) }
+                        label = { Text(stringResource(s.label)) }
                     )
                 }
             }
@@ -145,7 +148,7 @@ fun BookDetailScreen(
             if (book.synopsis.isNotBlank()) {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "Sinopsis", style = MaterialTheme.typography.titleMedium,
+                    stringResource(R.string.detail_synopsis), style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.align(Alignment.Start)
                 )
                 Text(
@@ -155,7 +158,7 @@ fun BookDetailScreen(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Páginas: ${book.pages}", style = MaterialTheme.typography.bodyMedium,
+                stringResource(R.string.detail_pages, book.pages), style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.align(Alignment.Start)
             )
 
@@ -164,7 +167,7 @@ fun BookDetailScreen(
                 Button(onClick = onEdit, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Edit, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Editar")
+                    Text(stringResource(R.string.detail_edit))
                 }
                 OutlinedButton(
                     onClick = { confirmDelete = true },
@@ -173,7 +176,7 @@ fun BookDetailScreen(
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Eliminar")
+                    Text(stringResource(R.string.detail_delete))
                 }
             }
         }
@@ -182,16 +185,16 @@ fun BookDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Eliminar libro") },
-            text = { Text("¿Seguro que quieres eliminar \"${book.title}\" de tu biblioteca?") },
+            title = { Text(stringResource(R.string.detail_delete_title)) },
+            text = { Text(stringResource(R.string.detail_delete_message, book.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
-                }) { Text("Eliminar") }
+                }) { Text(stringResource(R.string.detail_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") }
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.detail_cancel)) }
             }
         )
     }
