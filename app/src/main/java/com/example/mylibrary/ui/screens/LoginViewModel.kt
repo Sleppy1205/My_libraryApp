@@ -15,7 +15,12 @@ data class LoginUiState(
     val showErrors: Boolean = false,
     val loggedIn: Boolean = false
 ) {
-    val emailError: String? get() = if (showErrors && email.isBlank()) "Campo obligatorio" else null
+    val emailError: String? get() = when {
+        !showErrors -> null
+        email.isBlank() -> "Campo obligatorio"
+        !isValidEmail(email) -> "Correo no válido"
+        else -> null
+    }
     val passwordError: String? get() = if (showErrors && password.isBlank()) "Campo obligatorio" else null
 }
 
@@ -29,7 +34,7 @@ class LoginViewModel(private val settingsRepository: SettingsRepository) : ViewM
 
     fun onLoginClick() {
         val state = _uiState.value
-        if (state.email.isBlank() || state.password.isBlank()) {
+        if (!isValidEmail(state.email) || state.password.isBlank()) {
             _uiState.update { it.copy(showErrors = true) }
             return
         }

@@ -19,13 +19,20 @@ data class RegisterUiState(
     val registered: Boolean = false
 ) {
     val nameError: String? get() = if (showErrors && name.isBlank()) "Campo obligatorio" else null
-    val emailError: String? get() = if (showErrors && !email.contains("@")) "Correo no válido" else null
-    val passwordError: String? get() = if (showErrors && password.length < 8) "Mínimo 8 caracteres" else null
+    val emailError: String? get() = if (showErrors && !isValidEmail(email)) "Correo no válido" else null
+    private val passwordHasLettersAndDigits: Boolean get() =
+        password.any { it.isLetter() } && password.any { it.isDigit() }
+    val passwordError: String? get() = when {
+        !showErrors -> null
+        password.length < 8 -> "Mínimo 8 caracteres"
+        !passwordHasLettersAndDigits -> "Debe incluir letras y números"
+        else -> null
+    }
     val confirmError: String? get() =
         if (showErrors && confirm != password) "Las contraseñas no coinciden" else null
     val termsError: Boolean get() = showErrors && !accepted
     val isValid: Boolean get() =
-        name.isNotBlank() && email.contains("@") && password.length >= 8 && confirm == password && accepted
+        name.isNotBlank() && isValidEmail(email) && password.length >= 8 && passwordHasLettersAndDigits && confirm == password && accepted
 }
 
 class RegisterViewModel(private val settingsRepository: SettingsRepository) : ViewModel() {
