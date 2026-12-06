@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Credenciales y llaves (nunca se suben al repositorio)
+*.jks
+*.keystore
+google-services.json
+secrets.properties

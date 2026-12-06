@@ -3,7 +3,7 @@ package com.example.mylibrary.di
 import android.content.Context
 import com.example.mylibrary.data.local.AppDatabase
 import com.example.mylibrary.data.repository.BookRepository
-import com.example.mylibrary.data.repository.InMemorySettingsRepository
+import com.example.mylibrary.data.repository.PreferencesSettingsRepository
 import com.example.mylibrary.data.repository.RoomBookRepository
 import com.example.mylibrary.data.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -23,15 +23,16 @@ class AppContainer(context: Context) {
     private val roomBookRepository: RoomBookRepository by lazy { RoomBookRepository(database.bookDao()) }
 
     val bookRepository: BookRepository get() = roomBookRepository
-    val settingsRepository: SettingsRepository = InMemorySettingsRepository()
+    val settingsRepository: SettingsRepository = PreferencesSettingsRepository(appContext)
 
     val viewModelFactory = AppViewModelFactory(this)
 
     init {
         // Primera vez que se abre la app: se cargan los libros de ejemplo.
-        val prefs = appContext.getSharedPreferences("mylibrary", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean("seeded", false)) {
-            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        // Todo (leer la marca y escribir en Room) ocurre en Dispatchers.IO, nunca en el hilo principal.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val prefs = appContext.getSharedPreferences("mylibrary", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("seeded", false)) {
                 roomBookRepository.seedSampleBooks()
                 prefs.edit().putBoolean("seeded", true).apply()
             }
