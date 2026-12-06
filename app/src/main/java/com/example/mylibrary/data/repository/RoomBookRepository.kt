@@ -63,7 +63,9 @@ class RoomBookRepository(
                 favorito = book.favorite,
                 sinopsis = book.synopsis,
                 colorPortada = book.coverColor.toArgb(),
-                fechaRegistro = previous?.fechaRegistro ?: System.currentTimeMillis()
+                fechaRegistro = previous?.fechaRegistro ?: System.currentTimeMillis(),
+                paginaActual = book.currentPage,
+                motivoAbandono = book.abandonReason
             )
             if (book.id == 0) dao.insertLibro(entity) else dao.updateLibro(entity)
         }
@@ -98,5 +100,7 @@ private fun LibroConDetalle.toBook() = Book(
     rating = libro.calificacion,
     favorite = libro.favorito,
     synopsis = libro.sinopsis,
-    coverColor = Color(libro.colorPortada)
+    coverColor = Color(libro.colorPortada),
+    currentPage = libro.paginaActual,
+    abandonReason = libro.motivoAbandono
 )

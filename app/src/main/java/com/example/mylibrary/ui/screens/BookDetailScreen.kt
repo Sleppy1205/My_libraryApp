@@ -49,6 +49,7 @@ import com.example.mylibrary.ui.components.AppTopBar
 import com.example.mylibrary.ui.components.BookCover
 import com.example.mylibrary.ui.components.RatingBar
 import com.example.mylibrary.ui.components.ScreenContainer
+import com.example.mylibrary.ui.components.abandonReasonLabel
 import com.example.mylibrary.ui.components.genreLabel
 import com.example.mylibrary.ui.theme.Terracotta
 
@@ -141,6 +142,28 @@ fun BookDetailScreen(
                         selected = book.status == s,
                         onClick = { onStatusChange(s) },
                         label = { Text(stringResource(s.label)) }
+                    )
+                }
+            }
+
+            if (book.status == ReadingStatus.ABANDONADO) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    if (book.currentPage > 0) {
+                        stringResource(R.string.detail_abandoned_at, book.currentPage, book.pages)
+                    } else {
+                        stringResource(R.string.detail_abandoned)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+                if (book.abandonReason.isNotBlank()) {
+                    Text(
+                        stringResource(R.string.detail_abandon_reason, abandonReasonLabel(book.abandonReason)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.Start)
                     )
                 }
             }

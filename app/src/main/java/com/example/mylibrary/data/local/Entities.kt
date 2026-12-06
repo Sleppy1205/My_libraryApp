@@ -58,7 +58,9 @@ data class LibroEntity(
     val favorito: Boolean,
     val sinopsis: String,
     val colorPortada: Int,
-    val fechaRegistro: Long
+    val fechaRegistro: Long,
+    val paginaActual: Int = 0,
+    val motivoAbandono: String = ""
 )
 
 /** Cuentas locales. La contraseña nunca se guarda en claro: solo su hash PBKDF2 y la sal (hexadecimal). */

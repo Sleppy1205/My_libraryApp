@@ -20,12 +20,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mylibrary.R
+import com.example.mylibrary.model.AbandonReasons
 import com.example.mylibrary.model.Genres
 import com.example.mylibrary.model.ReadingStatus
 import com.example.mylibrary.ui.components.AppTopBar
 import com.example.mylibrary.ui.components.DropdownField
 import com.example.mylibrary.ui.components.FormField
 import com.example.mylibrary.ui.components.ScreenContainer
+import com.example.mylibrary.ui.components.abandonReasonLabel
 import com.example.mylibrary.ui.components.genreLabel
 
 /** Sirve para agregar un libro nuevo y para editar uno existente. */
@@ -49,6 +51,8 @@ fun BookFormRoute(
         onPagesChange = viewModel::onPagesChange,
         onStatusChange = viewModel::onStatusChange,
         onSynopsisChange = viewModel::onSynopsisChange,
+        onCurrentPageChange = viewModel::onCurrentPageChange,
+        onAbandonReasonChange = viewModel::onAbandonReasonChange,
         onSaveClick = viewModel::onSaveClick,
         onBack = onBack
     )
@@ -63,11 +67,14 @@ fun BookFormScreen(
     onPagesChange: (String) -> Unit,
     onStatusChange: (ReadingStatus) -> Unit,
     onSynopsisChange: (String) -> Unit,
+    onCurrentPageChange: (String) -> Unit,
+    onAbandonReasonChange: (String) -> Unit,
     onSaveClick: () -> Unit,
     onBack: () -> Unit
 ) {
     val statusLabels = ReadingStatus.entries.associateWith { stringResource(it.label) }
     val genreLabels = Genres.associateWith { genreLabel(it) }
+    val reasonLabels = AbandonReasons.associateWith { abandonReasonLabel(it) }
     Scaffold(
         topBar = {
             AppTopBar(
@@ -107,6 +114,21 @@ fun BookFormScreen(
                 onSelect = { sel -> onStatusChange(statusLabels.entries.first { it.value == sel }.key) },
                 modifier = Modifier.fillMaxWidth()
             )
+            if (state.status == ReadingStatus.ABANDONADO) {
+                Spacer(Modifier.height(8.dp))
+                FormField(
+                    state.currentPage, onCurrentPageChange, stringResource(R.string.field_current_page),
+                    error = state.currentPageError?.let { stringResource(it) },
+                    keyboardType = KeyboardType.Number
+                )
+                DropdownField(
+                    label = stringResource(R.string.field_abandon_reason),
+                    value = reasonLabels[state.abandonReason] ?: state.abandonReason,
+                    options = reasonLabels.values.toList(),
+                    onSelect = { sel -> onAbandonReasonChange(reasonLabels.entries.first { it.value == sel }.key) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             Spacer(Modifier.height(8.dp))
             FormField(
                 state.synopsis, onSynopsisChange, stringResource(R.string.field_synopsis_optional),

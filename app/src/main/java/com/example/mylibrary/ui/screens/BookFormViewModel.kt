@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mylibrary.R
 import com.example.mylibrary.data.repository.BookRepository
+import com.example.mylibrary.model.AbandonReasons
 import com.example.mylibrary.model.Book
 import com.example.mylibrary.model.CoverColors
 import com.example.mylibrary.model.Genres
@@ -27,15 +28,21 @@ data class BookFormUiState(
     val pages: String = "",
     val status: ReadingStatus = ReadingStatus.PENDIENTE,
     val synopsis: String = "",
+    val currentPage: String = "",
+    val abandonReason: String = AbandonReasons.first(),
     val showErrors: Boolean = false,
     val saved: Boolean = false
 ) {
     private val pagesValid: Boolean get() = (pages.toIntOrNull() ?: 0) > 0
+    private val currentPageValid: Boolean get() =
+        status != ReadingStatus.ABANDONADO || (currentPage.toIntOrNull() ?: 0) <= (pages.toIntOrNull() ?: 0)
 
     @get:StringRes val titleError: Int? get() = if (showErrors && title.isBlank()) R.string.error_required else null
     @get:StringRes val authorError: Int? get() = if (showErrors && author.isBlank()) R.string.error_required else null
     @get:StringRes val pagesError: Int? get() = if (showErrors && !pagesValid) R.string.error_invalid_number else null
-    val isValid: Boolean get() = title.isNotBlank() && author.isNotBlank() && pagesValid
+    @get:StringRes val currentPageError: Int? get() =
+        if (showErrors && !currentPageValid) R.string.error_page_exceeds else null
+    val isValid: Boolean get() = title.isNotBlank() && author.isNotBlank() && pagesValid && currentPageValid
 }
 
 class BookFormViewModel(
@@ -60,7 +67,9 @@ class BookFormViewModel(
                             genre = book.genre,
                             pages = book.pages.toString(),
                             status = book.status,
-                            synopsis = book.synopsis
+                            synopsis = book.synopsis,
+                            currentPage = if (book.currentPage > 0) book.currentPage.toString() else "",
+                            abandonReason = book.abandonReason.ifBlank { AbandonReasons.first() }
                         )
                     }
                 }
@@ -74,6 +83,8 @@ class BookFormViewModel(
     fun onPagesChange(value: String) = _uiState.update { it.copy(pages = value.filter(Char::isDigit)) }
     fun onStatusChange(value: ReadingStatus) = _uiState.update { it.copy(status = value) }
     fun onSynopsisChange(value: String) = _uiState.update { it.copy(synopsis = value) }
+    fun onCurrentPageChange(value: String) = _uiState.update { it.copy(currentPage = value.filter(Char::isDigit)) }
+    fun onAbandonReasonChange(value: String) = _uiState.update { it.copy(abandonReason = value) }
 
     fun onSaveClick() {
         val state = _uiState.value
@@ -94,7 +105,9 @@ class BookFormViewModel(
                     rating = base?.rating ?: 0,
                     favorite = base?.favorite ?: false,
                     synopsis = state.synopsis.trim(),
-                    coverColor = base?.coverColor ?: CoverColors.random()
+                    coverColor = base?.coverColor ?: CoverColors.random(),
+                    currentPage = if (state.status == ReadingStatus.ABANDONADO) state.currentPage.toIntOrNull() ?: 0 else 0,
+                    abandonReason = if (state.status == ReadingStatus.ABANDONADO) state.abandonReason else ""
                 )
             )
             _uiState.update { it.copy(saved = true) }

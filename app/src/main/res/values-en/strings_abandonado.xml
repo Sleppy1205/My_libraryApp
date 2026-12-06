@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Abandoned status -->
+    <string name="status_abandoned">Abandoned</string>
+    <string name="field_current_page">Page where you stopped</string>
+    <string name="field_abandon_reason">Reason</string>
+    <string name="error_page_exceeds">It cannot exceed the total pages</string>
+    <string name="abandon_reason_dislike">Not for me</string>
+    <string name="abandon_reason_dense">Too dense</string>
+    <string name="abandon_reason_no_time">No time</string>
+    <string name="abandon_reason_later">I will pick it up later</string>
+    <string name="detail_abandoned">Abandoned</string>
+    <string name="detail_abandoned_at">Abandoned at page %1$d of %2$d</string>
+    <string name="detail_abandon_reason">Reason: %1$s</string>
+</resources>

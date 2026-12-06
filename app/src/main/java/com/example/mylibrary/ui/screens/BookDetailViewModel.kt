@@ -36,7 +36,14 @@ class BookDetailViewModel(
 
     fun onRatingChange(rating: Int) = update { it.copy(rating = rating) }
 
-    fun onStatusChange(status: ReadingStatus) = update { it.copy(status = status) }
+    fun onStatusChange(status: ReadingStatus) = update {
+        val abandoned = status == ReadingStatus.ABANDONADO
+        it.copy(
+            status = status,
+            currentPage = if (abandoned) it.currentPage else 0,
+            abandonReason = if (abandoned) it.abandonReason else ""
+        )
+    }
 
     fun onDelete() {
         viewModelScope.launch {

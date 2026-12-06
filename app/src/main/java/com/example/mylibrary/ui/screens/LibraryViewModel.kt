@@ -23,6 +23,7 @@ enum class LibraryFilter(@param:StringRes val label: Int) {
     LEYENDO(R.string.status_reading),
     PENDIENTE(R.string.status_pending),
     TERMINADO(R.string.status_finished),
+    ABANDONADO(R.string.status_abandoned),
     FAVORITOS(R.string.filter_favorites)
 }
 
@@ -53,13 +54,14 @@ class LibraryViewModel(
         val visible = books
             .filter { book ->
                 val matchesQuery = q.isBlank() ||
-                    book.title.contains(q, ignoreCase = true) ||
-                    book.author.contains(q, ignoreCase = true)
+                        book.title.contains(q, ignoreCase = true) ||
+                        book.author.contains(q, ignoreCase = true)
                 val matchesFilter = when (filter) {
                     LibraryFilter.TODOS -> true
                     LibraryFilter.LEYENDO -> book.status == ReadingStatus.LEYENDO
                     LibraryFilter.PENDIENTE -> book.status == ReadingStatus.PENDIENTE
                     LibraryFilter.TERMINADO -> book.status == ReadingStatus.TERMINADO
+                    LibraryFilter.ABANDONADO -> book.status == ReadingStatus.ABANDONADO
                     LibraryFilter.FAVORITOS -> book.favorite
                 }
                 matchesQuery && matchesFilter
