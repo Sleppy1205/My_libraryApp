@@ -1,5 +1,6 @@
 package com.example.mylibrary.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -102,22 +104,33 @@ fun BookCover(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.titleMedium
 ) {
+    // Si el libro tiene foto de portada se muestra; si no, el color con el título.
+    val cover = rememberCoverBitmap(book.coverPath)
     Box(
         modifier = modifier
             .aspectRatio(0.68f)
             .clip(MaterialTheme.shapes.small)
-            .background(book.coverColor)
-            .padding(10.dp),
+            .background(book.coverColor),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = book.title,
-            style = titleStyle,
-            color = Color(0xFFF8F5EC),
-            textAlign = TextAlign.Center,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis
-        )
+        if (cover != null) {
+            Image(
+                bitmap = cover,
+                contentDescription = book.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Text(
+                text = book.title,
+                style = titleStyle,
+                color = Color(0xFFF8F5EC),
+                textAlign = TextAlign.Center,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(10.dp)
+            )
+        }
     }
 }
 

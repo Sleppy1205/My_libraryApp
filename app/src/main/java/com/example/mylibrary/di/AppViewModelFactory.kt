@@ -37,6 +37,6 @@ class AppViewModelFactory(private val container: AppContainer) {
     }
 
     fun form(bookId: Int): ViewModelProvider.Factory = viewModelFactory {
-        initializer { BookFormViewModel(bookId, container.bookRepository) }
+        initializer { BookFormViewModel(bookId, container.bookRepository, container.coverStorage) }
     }
 }

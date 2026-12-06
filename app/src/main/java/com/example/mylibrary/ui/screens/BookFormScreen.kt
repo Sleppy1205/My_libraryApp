@@ -1,6 +1,18 @@
 package com.example.mylibrary.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +41,7 @@ import com.example.mylibrary.ui.components.FormField
 import com.example.mylibrary.ui.components.ScreenContainer
 import com.example.mylibrary.ui.components.abandonReasonLabel
 import com.example.mylibrary.ui.components.genreLabel
+import com.example.mylibrary.ui.components.rememberCoverBitmap
 
 /** Sirve para agregar un libro nuevo y para editar uno existente. */
 @Composable
@@ -53,6 +66,8 @@ fun BookFormRoute(
         onSynopsisChange = viewModel::onSynopsisChange,
         onCurrentPageChange = viewModel::onCurrentPageChange,
         onAbandonReasonChange = viewModel::onAbandonReasonChange,
+        onCoverPicked = viewModel::onCoverPicked,
+        onCoverRemove = viewModel::onCoverRemove,
         onSaveClick = viewModel::onSaveClick,
         onBack = onBack
     )
@@ -69,6 +84,8 @@ fun BookFormScreen(
     onSynopsisChange: (String) -> Unit,
     onCurrentPageChange: (String) -> Unit,
     onAbandonReasonChange: (String) -> Unit,
+    onCoverPicked: (Uri) -> Unit,
+    onCoverRemove: () -> Unit,
     onSaveClick: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -84,6 +101,7 @@ fun BookFormScreen(
         }
     ) { inner ->
         ScreenContainer(Modifier.padding(inner)) {
+            CoverPicker(coverPath = state.coverPath, onPicked = onCoverPicked, onRemove = onCoverRemove)
             FormField(
                 state.title, onTitleChange, stringResource(R.string.field_title),
                 error = state.titleError?.let { stringResource(it) }
@@ -138,4 +156,41 @@ fun BookFormScreen(
             Button(onClick = onSaveClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.form_save)) }
         }
     }
+}
+
+/** Vista previa de la portada y botones para elegirla de la galería o quitarla. */
+@Composable
+private fun CoverPicker(
+    coverPath: String,
+    onPicked: (Uri) -> Unit,
+    onRemove: () -> Unit
+) {
+    // Selector de fotos del sistema: no necesita permisos.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) onPicked(uri)
+    }
+    val preview = rememberCoverBitmap(coverPath)
+    if (preview != null) {
+        Image(
+            bitmap = preview,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .width(120.dp)
+                .aspectRatio(0.68f)
+                .clip(MaterialTheme.shapes.small)
+        )
+        Spacer(Modifier.height(8.dp))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = {
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }) {
+            Text(stringResource(if (coverPath.isBlank()) R.string.cover_choose else R.string.cover_change))
+        }
+        if (coverPath.isNotBlank()) {
+            TextButton(onClick = onRemove) { Text(stringResource(R.string.cover_remove)) }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
 }

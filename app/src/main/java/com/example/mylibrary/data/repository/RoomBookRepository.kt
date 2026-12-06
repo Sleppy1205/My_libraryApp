@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.example.mylibrary.data.local.AutorEntity
 import com.example.mylibrary.data.local.BookDao
+import com.example.mylibrary.data.local.CoverStorage
 import com.example.mylibrary.data.local.GeneroEntity
 import com.example.mylibrary.data.local.LibroConDetalle
 import com.example.mylibrary.data.local.LibroEntity
@@ -28,6 +29,7 @@ import kotlinx.coroutines.withContext
 class RoomBookRepository(
     private val dao: BookDao,
     private val currentUserId: Flow<Int>,
+    private val coverStorage: CoverStorage,
     private val io: CoroutineDispatcher = Dispatchers.IO
 ) : BookRepository {
 
@@ -65,9 +67,13 @@ class RoomBookRepository(
                 colorPortada = book.coverColor.toArgb(),
                 fechaRegistro = previous?.fechaRegistro ?: System.currentTimeMillis(),
                 paginaActual = book.currentPage,
-                motivoAbandono = book.abandonReason
+                motivoAbandono = book.abandonReason,
+                portada = book.coverPath
             )
             if (book.id == 0) dao.insertLibro(entity) else dao.updateLibro(entity)
+            // Si la portada cambió o se quitó, se borra el archivo anterior.
+            val oldCover = previous?.portada.orEmpty()
+            if (oldCover.isNotBlank() && oldCover != book.coverPath) coverStorage.delete(oldCover)
         }
     }
 
@@ -75,7 +81,9 @@ class RoomBookRepository(
         withContext(io) {
             val userId = currentUserId.first()
             if (userId == 0) return@withContext
+            val libro = dao.findLibro(id, userId)
             dao.deleteLibro(id, userId)
+            libro?.portada?.takeIf { it.isNotBlank() }?.let { coverStorage.delete(it) }
         }
     }
 
@@ -102,5 +110,6 @@ private fun LibroConDetalle.toBook() = Book(
     synopsis = libro.sinopsis,
     coverColor = Color(libro.colorPortada),
     currentPage = libro.paginaActual,
-    abandonReason = libro.motivoAbandono
+    abandonReason = libro.motivoAbandono,
+    coverPath = libro.portada
 )

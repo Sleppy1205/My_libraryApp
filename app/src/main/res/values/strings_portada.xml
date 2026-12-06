@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portada del libro -->
+    <string name="cover_choose">Elegir portada</string>
+    <string name="cover_change">Cambiar portada</string>
+    <string name="cover_remove">Quitar portada</string>
+</resources>

@@ -29,7 +29,8 @@ data class Book(
     val synopsis: String = "",
     val coverColor: Color,
     val currentPage: Int = 0,
-    val abandonReason: String = ""
+    val abandonReason: String = "",
+    val coverPath: String = ""
 )
 
 /** Géneros tal como se guardan en la base (clave estable, en español). */

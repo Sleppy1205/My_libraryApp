@@ -1,9 +1,11 @@
 package com.example.mylibrary.ui.screens
 
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mylibrary.R
+import com.example.mylibrary.data.local.CoverStorage
 import com.example.mylibrary.data.repository.BookRepository
 import com.example.mylibrary.model.AbandonReasons
 import com.example.mylibrary.model.Book
@@ -30,6 +32,7 @@ data class BookFormUiState(
     val synopsis: String = "",
     val currentPage: String = "",
     val abandonReason: String = AbandonReasons.first(),
+    val coverPath: String = "",
     val showErrors: Boolean = false,
     val saved: Boolean = false
 ) {
@@ -47,13 +50,17 @@ data class BookFormUiState(
 
 class BookFormViewModel(
     private val bookId: Int,
-    private val repository: BookRepository
+    private val repository: BookRepository,
+    private val coverStorage: CoverStorage
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BookFormUiState(isEditing = bookId != NEW_BOOK_ID))
     val uiState: StateFlow<BookFormUiState> = _uiState.asStateFlow()
 
     private var existing: Book? = null
+
+    /** Portada recién elegida que todavía no se guardó con el libro. */
+    private var pendingCover: String? = null
 
     init {
         if (bookId != NEW_BOOK_ID) {
@@ -69,7 +76,8 @@ class BookFormViewModel(
                             status = book.status,
                             synopsis = book.synopsis,
                             currentPage = if (book.currentPage > 0) book.currentPage.toString() else "",
-                            abandonReason = book.abandonReason.ifBlank { AbandonReasons.first() }
+                            abandonReason = book.abandonReason.ifBlank { AbandonReasons.first() },
+                            coverPath = book.coverPath
                         )
                     }
                 }
@@ -85,6 +93,27 @@ class BookFormViewModel(
     fun onSynopsisChange(value: String) = _uiState.update { it.copy(synopsis = value) }
     fun onCurrentPageChange(value: String) = _uiState.update { it.copy(currentPage = value.filter(Char::isDigit)) }
     fun onAbandonReasonChange(value: String) = _uiState.update { it.copy(abandonReason = value) }
+
+    /** Copia la imagen elegida de la galería al almacenamiento de la app. */
+    fun onCoverPicked(uri: Uri) {
+        viewModelScope.launch {
+            val path = coverStorage.saveFromUri(uri) ?: return@launch
+            pendingCover?.let { coverStorage.delete(it) }
+            pendingCover = path
+            _uiState.update { it.copy(coverPath = path) }
+        }
+    }
+
+    fun onCoverRemove() {
+        pendingCover?.let { path -> viewModelScope.launch { coverStorage.delete(path) } }
+        pendingCover = null
+        _uiState.update { it.copy(coverPath = "") }
+    }
+
+    override fun onCleared() {
+        // Si se sale del formulario sin guardar, no se deja la foto huérfana.
+        if (!_uiState.value.saved) pendingCover?.let { coverStorage.deleteNow(it) }
+    }
 
     fun onSaveClick() {
         val state = _uiState.value
@@ -107,7 +136,8 @@ class BookFormViewModel(
                     synopsis = state.synopsis.trim(),
                     coverColor = base?.coverColor ?: CoverColors.random(),
                     currentPage = if (state.status == ReadingStatus.ABANDONADO) state.currentPage.toIntOrNull() ?: 0 else 0,
-                    abandonReason = if (state.status == ReadingStatus.ABANDONADO) state.abandonReason else ""
+                    abandonReason = if (state.status == ReadingStatus.ABANDONADO) state.abandonReason else "",
+                    coverPath = state.coverPath
                 )
             )
             _uiState.update { it.copy(saved = true) }
